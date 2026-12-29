@@ -146,6 +146,13 @@ subnet-doctor: no snapshot for netuid 9999; it may not exist or may be new
   hint: try another netuid, or check the subnet list at /api/v1/subnets
 ```
 
+## Demo and pitch
+
+- [PITCH.md](PITCH.md): what it is, who pays for it, and why the diagnosis layer is the missing piece.
+- [`demo/`](demo/): the renderer and assembly scripts for the 82-second walkthrough, plus the narration
+  script. The picture is generated from real captured output and re-timed to whatever narration clips
+  are supplied, so the voice can be swapped without redoing the visual work.
+
 ## Tests
 
 ```bash
