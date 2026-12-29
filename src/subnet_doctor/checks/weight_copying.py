@@ -11,6 +11,7 @@ instead of guessing.
 
 from __future__ import annotations
 
+from ..calibration import COPY_SHARE, SAMPLE_DATE, SAMPLE_SIZE, band
 from .base import Check, Context, Finding, register
 
 
@@ -51,14 +52,7 @@ def run(context: Context) -> list[Finding]:
     total_pairs = similarity.pair_count
     mean_cosine = similarity.mean_cosine
 
-    if share >= 0.6 and similarity.validator_count >= 5:
-        severity = "high"
-    elif share >= 0.3:
-        severity = "medium"
-    elif share > 0:
-        severity = "low"
-    else:
-        severity = "info"
+    severity = band(share, COPY_SHARE) if similarity.validator_count >= 5 else "info"
 
     pct = f"{share * 100:.0f}%"
     if share >= 0.999:
@@ -83,7 +77,8 @@ def run(context: Context) -> list[Finding]:
         action = "Turning on commit-reveal weights is the direct fix; until then, treat this subnet's consensus as one voice."
     else:
         detail = (
-            f"commit_reveal_enabled is {commit_reveal_value}. Identical weights with commit-reveal on mean the "
+            f"commit_reveal_enabled is {commit_reveal_value}. Severity is relative to {SAMPLE_SIZE} subnets "
+            f"sampled on {SAMPLE_DATE}. Identical weights with commit-reveal on mean the "
             "validators are running the same strategy or the same code, not that they read each other's weights."
         )
         action = "Check whether the clustered validators share a coldkey or an operator before treating them as independent."

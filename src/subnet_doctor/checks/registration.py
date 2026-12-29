@@ -10,6 +10,7 @@ earned nothing, and how long the immunity window lasts.
 
 from __future__ import annotations
 
+from ..calibration import SAMPLE_DATE, SAMPLE_SIZE, ZERO_EMISSION, band
 from .base import Check, Context, Finding, register
 
 #: Bittensor targets a 12-second block.
@@ -69,14 +70,7 @@ def run(context: Context) -> list[Finding]:
     permit_floor = cost.validator_permit_floor_tao
     reg_cost = cost.registration_cost_tao
 
-    if zero_pct >= 0.9 and miners >= 20:
-        severity = "high"
-    elif zero_pct >= 0.75 and miners >= 10:
-        severity = "medium"
-    elif zero_pct > 0:
-        severity = "low"
-    else:
-        severity = "info"
+    severity = band(zero_pct, ZERO_EMISSION) if miners >= 10 else "info"
 
     window = _hours(immunity_period)
     headline = (
@@ -93,6 +87,10 @@ def run(context: Context) -> list[Finding]:
             f"Immunity lasts {int(immunity_period):,} blocks, roughly {window} at 12-second blocks; "
             f"{len(immunity)} of {snapshot.neuron_count} neurons are inside it right now."
         )
+    detail_parts.append(
+        f"Severity is relative to {SAMPLE_SIZE} subnets sampled on {SAMPLE_DATE}: a zero-earning share of "
+        f"{zero_pct * 100:.1f}% is in the {severity} band for Bittensor."
+    )
     if burn_uids:
         noun = "UID is a burn UID" if len(burn_uids) == 1 else "UIDs are burn UIDs"
         detail_parts.append(f"{len(burn_uids)} {noun}, registered only to raise the price for others.")

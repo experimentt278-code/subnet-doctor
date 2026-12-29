@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
+from ..calibration import CONCENTRATION_HHI, CONCENTRATION_TOP1, SAMPLE_DATE, SAMPLE_SIZE, band
 from .base import Check, Context, Finding, register
 
 
@@ -54,15 +55,12 @@ def run(context: Context) -> list[Finding]:
     emission_shares = _shares([n.emission_tao for n in snapshot.neurons])
     emission_hhi = sum(share * share for share in emission_shares)
 
-    severity = "info"
-    if len(earning) >= 4 and top1 >= 0.5:
-        severity = "high"
-    elif len(earning) >= 10 and hhi >= 0.30:
-        severity = "high"
-    elif top1 >= 0.35 or hhi >= 0.20 or (len(earning) >= 5 and top5 >= 0.95):
-        severity = "medium"
-    elif len(earning) >= 3 and top1 >= 0.25:
-        severity = "low"
+    # severity is relative to the recorded sample; the numbers below stay absolute
+    severity = max(
+        band(top1, CONCENTRATION_TOP1),
+        band(hhi, CONCENTRATION_HHI),
+        key=lambda name: ("info", "low", "medium", "high").index(name),
+    )
 
     headline = (
         f"One miner takes {_pct(top1)} of all incentive on this subnet "
@@ -71,7 +69,9 @@ def run(context: Context) -> list[Finding]:
     detail = (
         f"{len(earning)} of {snapshot.neuron_count} neurons earned incentive in this snapshot. "
         f"Herfindahl index over those neurons is {hhi:.3f} (1.0 would be a single earner). "
-        f"Incentive sums to {total:.6f} and emission to {snapshot.emission_total():.6f} TAO."
+        f"Incentive sums to {total:.6f} and emission to {snapshot.emission_total():.6f} TAO. "
+        f"Severity is relative to {SAMPLE_SIZE} subnets sampled on {SAMPLE_DATE}: "
+        f"a top-1 share of {_pct(top1)} is in the {severity} band for Bittensor."
     )
     knob, knob_value = context.knob("max_weight_limit_ratio", "max_weights_limit", "kappa_ratio")
 
