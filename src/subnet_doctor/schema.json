@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/experimentt278-code/subnet-doctor/blob/main/src/subnet_doctor/schema.json",
+  "title": "subnet-doctor report",
+  "description": "The object emitted by `subnet-doctor --json`. schema_version changes when a field is removed or its meaning changes; additive fields do not bump it.",
+  "type": "object",
+  "required": ["schema_version", "tool", "generated_at", "subnet", "summary", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "const": "subnet-doctor" },
+        "version": { "type": "string" }
+      }
+    },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "subnet": {
+      "type": "object",
+      "required": ["netuid", "neuron_count", "source"],
+      "properties": {
+        "netuid": { "type": "integer" },
+        "neuron_count": { "type": "integer" },
+        "block_number": { "type": ["integer", "null"] },
+        "captured_at": { "type": ["string", "null"] },
+        "source": { "type": "string", "enum": ["metagraphed", "file"] }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["highest_severity", "finding_count", "checks_run"],
+      "properties": {
+        "highest_severity": { "type": "string", "enum": ["info", "low", "medium", "high"] },
+        "finding_count": { "type": "integer" },
+        "checks_run": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["check", "severity", "headline"],
+        "additionalProperties": false,
+        "properties": {
+          "check": { "type": "string" },
+          "severity": { "type": "string", "enum": ["info", "low", "medium", "high"] },
+          "headline": { "type": "string", "description": "One plain sentence: what is wrong." },
+          "detail": { "type": "string", "description": "Supporting prose, still plain language." },
+          "evidence": {
+            "type": "object",
+            "description": "The numbers the headline was computed from. Keys are stable within a schema_version.",
+            "additionalProperties": { "type": ["string", "number", "integer", "boolean", "null"] }
+          },
+          "knob": { "type": "string", "description": "The hyperparameter that would change this finding." },
+          "knob_value": { "type": "string", "description": "That hyperparameter's current value, as reported." },
+          "action": { "type": "string", "description": "What to do about it." }
+        }
+      }
+    }
+  }
+}
