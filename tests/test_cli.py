@@ -34,8 +34,8 @@ class ExitCodes(unittest.TestCase):
         self.assertEqual(code, EXIT_CLEAN, out)
 
     def test_threshold_is_compared_against_the_worst_finding(self):
-        """Netuid 18 is clean on weight copying but high on concentration."""
-        code, _, _ = run_cli("--netuid", "18", "--source", "file", "--file", FIXTURES, "--fail-on", "high")
+        """Netuid 18 is clean on weight copying but not on everything."""
+        code, _, _ = run_cli("--netuid", "18", "--source", "file", "--file", FIXTURES, "--fail-on", "medium")
         self.assertEqual(code, EXIT_FINDINGS)
 
     def test_high_finding_exits_one(self):
@@ -73,6 +73,8 @@ class JsonContract(unittest.TestCase):
         self.assertEqual(payload["tool"]["name"], "subnet-doctor")
         self.assertEqual(payload["subnet"]["netuid"], 64)
         self.assertIn(payload["summary"]["highest_severity"], {"info", "low", "medium", "high"})
+        self.assertIn("profile", payload["summary"])
+        self.assertIn("profile_text", payload["summary"])
         self.assertTrue(payload["findings"])
         for finding in payload["findings"]:
             self.assertIn("check", finding)

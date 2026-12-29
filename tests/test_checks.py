@@ -99,9 +99,22 @@ class ChecksOnRealData(unittest.TestCase):
     def test_registration_economics_uses_cost_surface(self):
         report = diagnose(source(), 64)
         finding = next(f for f in report.findings if f.check == "registration-economics")
-        self.assertEqual(finding.severity, "high")
+        self.assertEqual(finding.severity, "low")
         self.assertAlmostEqual(finding.evidence["zero_emission_pct"], 0.938, places=3)
         self.assertIn("93.8%", finding.headline)
+        self.assertIn("relative to 15 subnets", finding.detail)
+
+    def test_severity_is_relative_to_the_recorded_sample(self):
+        from subnet_doctor.calibration import COPY_SHARE, ZERO_EMISSION, band
+
+        self.assertEqual(band(1.0, COPY_SHARE), "high")
+        self.assertEqual(band(0.5, COPY_SHARE), "low")
+        self.assertEqual(band(0.93, ZERO_EMISSION), "low")
+        self.assertEqual(band(0.999, ZERO_EMISSION), "high")
+
+    def test_profile_separates_subnets(self):
+        profiles = {netuid: diagnose(source(), netuid).profile_text() for netuid in NETUIDS}
+        self.assertGreater(len(set(profiles.values())), 1, profiles)
 
     def test_checks_degrade_when_enrichment_is_missing(self):
         """No cost, no similarity: the checks say so instead of inventing numbers."""
