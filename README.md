@@ -85,12 +85,12 @@ most incentive sits on permit-holders, on subnet 18 none of it does. A test pins
 ## Severity is relative to Bittensor, not absolute
 
 A severity that fires on almost every subnet is not a signal. The bands come from a recorded sample of
-15 subnets captured on 29 December 2026 (`tests/fixtures/survey-2026-12-29.json`, reproducible with
-`python3 scripts/survey.py <netuids...>`), so "high" means "in the tail of what Bittensor actually looks
-like". The absolute numbers are always printed next to the severity: 93.8% of miners earning nothing is
+40 subnets captured on 29 December 2026 (`tests/fixtures/survey-2026-12-29-n40.json`, reproducible with
+`python3 scripts/survey.py --out=<file> <netuids...>`; the earlier 15-subnet sample is kept beside it as
+history), so "high" means "in the tail of what Bittensor actually looks like". The absolute numbers are always printed next to the severity: 93.8% of miners earning nothing is
 common enough to be `low` for Bittensor and still worth reading.
 
-The summary is a profile, not a maximum: `2 finding(s): 1 high, 1 low`. That profile is what separates
+The summary is a profile, not a maximum: `3 finding(s): 1 high, 1 low, 1 info`. That profile is what separates
 one subnet from another, and `--fail-on` still works against the worst band for CI.
 
 ## JSON, for scripts and CI
