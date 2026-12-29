@@ -6,32 +6,40 @@ from the observed distribution of a recorded sample rather than from intuition, 
 numbers stay in the finding so a reader can see when the network as a whole is in
 poor shape even though one subnet is not unusual.
 
-Sample: 15 subnets, live from the keyless Metagraphed API on 29 December 2026,
-recorded in tests/fixtures/survey-2026-12-29.json and reproducible with
-`python3 scripts/survey.py <netuids...>`.
+Sample: 40 subnets, live from the keyless Metagraphed API on 29 December 2026,
+recorded in tests/fixtures/survey-2026-12-29-n40.json and reproducible with
+`python3 scripts/survey.py --out=<file> <netuids...>`. The earlier 15-subnet sample
+is kept beside it as tests/fixtures/survey-2026-12-29-n15.json, because the first
+bands were set from it and the change is part of the record.
 
-Observed distribution (share of subnets at or above each value):
+Observed distribution, 40 subnets (subnets at or above each value):
 
-  incentive top-1 share   0.25 -> 11/15   0.50 -> 9/15   0.90 -> 5/15   1.00 -> 4/15
-  incentive HHI           0.20 -> 11/15   0.30 -> 10/15  0.50 -> 8/15   0.90 -> 5/15
-  near-identical pairs    0.30 -> 8/15    0.60 -> 8/15   0.80 -> 9/15   1.00 -> 7/15
-  zero-emission share     0.85 -> 14/15   0.95 -> 13/15  0.99 -> 6/15
+  incentive top-1 share   0.30 -> 32/40   0.50 -> 28/40   0.70 -> 20/40   0.95 -> 14/40
+  incentive HHI           0.25 -> 30/40   0.50 -> 23/40   0.70 -> 18/40   0.95 -> 13/40
+  near-identical pairs    0.30 -> 35/37   0.50 -> 31/37   0.80 -> 22/37   0.95 -> 18/37
+  zero-emission share     0.90 -> 28/40   0.95 -> 27/40   0.98 -> 20/40   0.995 -> 10/40
 
-Bands are placed so that "high" lands on roughly the worst fifth of the sample and
-"medium" on the next fifth. They will move as the sample grows; the date and the
-sample file are the record of what they were set against.
+Two things the larger sample showed that 15 could not. The distributions are heavy at
+the top: half the sampled subnets have every validator pair voting identically, so
+"high" on weight copying cannot be rarer than that half - it is the tail, not an
+outlier. And zero-emission share is nearly bimodal, with a median of 98.4%, which is
+why its high band sits at 0.995 and not at 0.9.
+
+Bands are placed on the tail of these counts, not on round numbers, and they will
+move as the sample grows. The date and the sample file are the record of what they
+were set against.
 """
 
 from __future__ import annotations
 
 SAMPLE_DATE = "2026-12-29"
-SAMPLE_SIZE = 15
+SAMPLE_SIZE = 40
 
 #: (high, medium, low) cut points, worst first. A value below the low cut is "info".
-CONCENTRATION_TOP1 = (0.90, 0.50, 0.25)
-CONCENTRATION_HHI = (0.50, 0.30, 0.20)
+CONCENTRATION_TOP1 = (0.95, 0.70, 0.30)
+CONCENTRATION_HHI = (0.95, 0.70, 0.25)
 COPY_SHARE = (0.95, 0.80, 0.30)
-ZERO_EMISSION = (0.99, 0.95, 0.85)
+ZERO_EMISSION = (0.995, 0.98, 0.90)
 
 
 def band(value: float, cuts: tuple) -> str:
