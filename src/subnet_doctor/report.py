@@ -46,6 +46,19 @@ class Report:
         floor = SEVERITY_RANK.get(severity, 0)
         return [f for f in self.findings if SEVERITY_RANK.get(f.severity, 0) >= floor]
 
+    def profile(self) -> dict:
+        """How many findings sit in each band. This is what separates subnets."""
+        counts = {name: 0 for name in SEVERITIES}
+        for finding in self.findings:
+            counts[finding.severity] = counts.get(finding.severity, 0) + 1
+        return counts
+
+    def profile_text(self) -> str:
+        counts = self.profile()
+        parts = [f"{counts[name]} {name}" for name in reversed(SEVERITIES) if counts.get(name)]
+        total = len(self.findings)
+        return f"{total} finding(s): " + ", ".join(parts) if parts else "no findings"
+
     def sorted_findings(self) -> list[Finding]:
         return sorted(self.findings, key=lambda f: (-SEVERITY_RANK.get(f.severity, 0), f.check))
 
@@ -64,6 +77,8 @@ class Report:
             },
             "summary": {
                 "highest_severity": self.highest,
+                "profile": self.profile(),
+                "profile_text": self.profile_text(),
                 "finding_count": len(self.findings),
                 "checks_run": list(self.checks_run),
             },
@@ -98,7 +113,8 @@ class Report:
         counted = ", ".join(self.checks_run)
         above = len(self.above("info"))
         lines.append(f"{len(self.checks_run)} checks run: {counted}")
-        lines.append(f"{above} finding(s) above info · highest severity {self.highest}")
+        lines.append(f"profile: {self.profile_text()} · highest severity {self.highest}")
+        lines.append("severity is relative to the sampled subnets recorded in calibration.py, not an absolute verdict")
         return "\n".join(lines)
 
     def to_json_text(self) -> str:
