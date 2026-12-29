@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subnet-doctor"
+version = "0.1.0"
+description = "Diagnose a Bittensor subnet: what the metagraph means and which hyperparameter to turn."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mo Sobhy" }]
+keywords = ["bittensor", "subnet", "metagraph", "diagnostics", "mcp"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# The direct subtensor-RPC adapter is documented but not shipped yet; see
+# docs/failure-modes.md and the README's "Data sources" section. The default
+# install stays one line and dependency-free on purpose.
+dev = ["pytest>=7"]
+
+[project.scripts]
+subnet-doctor = "subnet_doctor.cli:main"
+subnet-doctor-mcp = "subnet_doctor.mcp:main"
+
+[project.urls]
+Homepage = "https://github.com/experimentt278-code/subnet-doctor"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+subnet_doctor = ["schema.json"]
