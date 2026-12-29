@@ -82,6 +82,17 @@ Checks read the field values (`incentive`, `emission_tao`, `stake_tao`, `voting_
 most incentive sits on permit-holders, on subnet 18 none of it does. A test pins that, so nobody
 "simplifies" a check back into a wrong partition later.
 
+## Severity is relative to Bittensor, not absolute
+
+A severity that fires on almost every subnet is not a signal. The bands come from a recorded sample of
+15 subnets captured on 29 December 2026 (`tests/fixtures/survey-2026-12-29.json`, reproducible with
+`python3 scripts/survey.py <netuids...>`), so "high" means "in the tail of what Bittensor actually looks
+like". The absolute numbers are always printed next to the severity: 93.8% of miners earning nothing is
+common enough to be `low` for Bittensor and still worth reading.
+
+The summary is a profile, not a maximum: `2 finding(s): 1 high, 1 low`. That profile is what separates
+one subnet from another, and `--fail-on` still works against the worst band for CI.
+
 ## JSON, for scripts and CI
 
 ```bash

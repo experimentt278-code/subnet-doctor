@@ -24,6 +24,15 @@ A miner reading a dashboard sees "93.8%" and does not know whether to leave, res
 strategy. A subnet owner sees identical validators and does not know that commit-reveal is the switch.
 That translation is the product.
 
+Severity is relative, not absolute, and that is deliberate. Across 15 subnets sampled on 29 December,
+93.8% of miners earning nothing turned out to be ordinary for Bittensor, so a tool that calls it "high"
+on every subnet tells nobody anything. The bands are set from the observed distribution, the sample and
+its date are recorded in the code, and each finding still prints the absolute numbers, so a reader can
+see both that the network is in poor shape and which subnet is unusual within it. Across that sample
+the three checks produced 7 high / 2 medium / 3 low / 3 info on weight copying, 8/3/1/3 on
+concentration and 4/6/3/2 on registration: the profiles separate subnets even where the raw figures do
+not, and subnet 19 comes back clean on all three while subnet 75 is in the worst band on two.
+
 ## What ships today
 
 - A one-line install and one command: `subnet-doctor --netuid 64`. No wallet, no key, no node, no
