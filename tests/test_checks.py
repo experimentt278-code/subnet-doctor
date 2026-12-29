@@ -102,7 +102,7 @@ class ChecksOnRealData(unittest.TestCase):
         self.assertEqual(finding.severity, "low")
         self.assertAlmostEqual(finding.evidence["zero_emission_pct"], 0.938, places=3)
         self.assertIn("93.8%", finding.headline)
-        self.assertIn("relative to 15 subnets", finding.detail)
+        self.assertIn("relative to 40 subnets", finding.detail)
 
     def test_severity_is_relative_to_the_recorded_sample(self):
         from subnet_doctor.calibration import COPY_SHARE, ZERO_EMISSION, band

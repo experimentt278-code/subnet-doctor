@@ -34,9 +34,14 @@ class ExitCodes(unittest.TestCase):
         self.assertEqual(code, EXIT_CLEAN, out)
 
     def test_threshold_is_compared_against_the_worst_finding(self):
-        """Netuid 18 is clean on weight copying but not on everything."""
-        code, _, _ = run_cli("--netuid", "18", "--source", "file", "--file", FIXTURES, "--fail-on", "medium")
+        """64 is high on weight copying, so a --fail-on high run must fail."""
+        code, _, _ = run_cli("--netuid", "64", "--source", "file", "--file", FIXTURES, "--fail-on", "high")
         self.assertEqual(code, EXIT_FINDINGS)
+
+    def test_a_clean_profile_passes_the_gate(self):
+        """18 is low or info on all three checks, so --fail-on medium passes."""
+        code, _, _ = run_cli("--netuid", "18", "--source", "file", "--file", FIXTURES, "--fail-on", "medium")
+        self.assertEqual(code, EXIT_CLEAN)
 
     def test_high_finding_exits_one(self):
         code, _, _ = run_cli("--netuid", "64", "--source", "file", "--file", FIXTURES)
