@@ -1,0 +1,1 @@
+Second, weight copying. Every one of the seventy-eight validator pairs votes near-identically, and commit-reveal is off, so copying costs nothing and cannot be attributed.

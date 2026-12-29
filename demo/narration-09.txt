@@ -1,0 +1,1 @@
+And an MCP server that exposes the diagnosis, so an assistant can answer why a subnet behaves the way it does.

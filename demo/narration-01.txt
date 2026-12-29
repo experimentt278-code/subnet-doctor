@@ -1,0 +1,1 @@
+This is subnet-doctor. It reads a Bittensor subnet's live metagraph, and tells you what the numbers mean.

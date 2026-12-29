@@ -1,0 +1,1 @@
+One line to install. No wallet, no key, no node, no config file.

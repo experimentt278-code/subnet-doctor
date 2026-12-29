@@ -1,0 +1,1 @@
+Read-only by construction. No wallet, no write path. subnet-doctor, on GitHub.
